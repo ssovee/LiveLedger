@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/demo_store.dart';
 import '../../widgets/screen_components.dart';
 import '../features/advanced_features.dart';
+import '../notifications/notifications_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({required this.store, required this.onNavigate, super.key});
@@ -106,7 +107,7 @@ class MoreScreen extends StatelessWidget {
             title: 'Notifications',
             subtitle: 'Payments, sync and reminders',
             icon: Icons.notifications_none_rounded,
-            onTap: () => _feature(context, 'Notifications'),
+            onTap: () => openNotificationsScreen(context, store),
           ),
           _FeatureCard(
             title: 'Sales tracking',

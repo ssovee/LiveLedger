@@ -223,10 +223,3 @@ class PlanCard extends StatelessWidget {
     ),
   );
 }
-
-IconData notificationIcon(String title) =>
-    title.toLowerCase().contains('payment')
-    ? Icons.payments_outlined
-    : title.toLowerCase().contains('backup')
-    ? Icons.backup_outlined
-    : Icons.sync;

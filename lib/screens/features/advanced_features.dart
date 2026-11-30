@@ -36,7 +36,6 @@ class AdvancedFeatureScreen extends StatelessWidget {
     'Physical Stock' => PhysicalStockScreen(store: store),
     'Stock Journal' => StockJournalScreen(store: store),
     'Checker Maker' => CheckerMakerScreen(store: store),
-    'Notifications' => NotificationsScreen(store: store),
     'Sales Tracking' => SalesTrackingScreen(store: store),
     'Subscription' => const SubscriptionScreen(),
     'Support' => const SupportScreen(),
