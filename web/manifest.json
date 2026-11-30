@@ -1,11 +1,11 @@
 {
-    "name": "live_ledger",
-    "short_name": "live_ledger",
+    "name": "Live Ledger",
+    "short_name": "Live Ledger",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Live Ledger",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
