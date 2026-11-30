@@ -29,7 +29,11 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
         builder: (context, constraints) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight - 50),
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight > 50
+                  ? constraints.maxHeight - 50
+                  : 0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
