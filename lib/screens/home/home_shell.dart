@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/demo_store_builder.dart';
 
+import '../../data/api/business_api_client.dart';
 import '../../data/demo_store.dart';
 import '../../widgets/app_bar.dart';
 import '../../widgets/bottom_navigation_bar.dart';
@@ -14,8 +15,10 @@ import '../vouchers/voucher_form.dart';
 import '../vouchers/vouchers_screen.dart';
 
 class DemoShell extends StatefulWidget {
-  const DemoShell({required this.store, super.key});
+  const DemoShell({required this.store, required this.apiClient, super.key});
+
   final DemoStore store;
+  final BusinessApiClient apiClient;
 
   @override
   State<DemoShell> createState() => _DemoShellState();
