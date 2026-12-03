@@ -12,28 +12,6 @@ class BusinessAuthException implements Exception {
   String toString() => message;
 }
 
-class AuthenticatorAlreadyEnrolledException extends BusinessAuthException {
-  const AuthenticatorAlreadyEnrolledException(super.message);
-}
-
-class TotpEnrollment {
-  const TotpEnrollment({
-    required this.mobile,
-    required this.secret,
-    required this.otpauthUri,
-    required this.expiresIn,
-    required this.digits,
-    required this.period,
-  });
-
-  final String mobile;
-  final String secret;
-  final String otpauthUri;
-  final int expiresIn;
-  final int digits;
-  final int period;
-}
-
 class BusinessAuthSession {
   const BusinessAuthSession({
     required this.token,
@@ -53,9 +31,9 @@ class BusinessAuthSession {
 }
 
 class BusinessAuthService {
-  BusinessAuthService()
-    : _baseUri = Uri.parse(defaultApiBaseUrl),
-      _client = http.Client();
+  BusinessAuthService({http.Client? client, Uri? baseUri})
+    : _baseUri = baseUri ?? Uri.parse(defaultApiBaseUrl),
+      _client = client ?? http.Client();
 
   static const _configuredApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
@@ -69,24 +47,6 @@ class BusinessAuthService {
 
   final Uri _baseUri;
   final http.Client _client;
-
-  Future<TotpEnrollment> setup({
-    required String mobile,
-    required String clientApp,
-  }) async {
-    final response = await _post('/api/business/auth/totp/setup', {
-      'mobile': mobile,
-      'client_app': clientApp,
-    });
-    return TotpEnrollment(
-      mobile: _requiredString(response, 'mobile'),
-      secret: _requiredString(response, 'secret'),
-      otpauthUri: _requiredString(response, 'otpauth_uri'),
-      expiresIn: _requiredInt(response, 'expires_in'),
-      digits: _requiredInt(response, 'digits'),
-      period: _requiredInt(response, 'period'),
-    );
-  }
 
   Future<BusinessAuthSession> verify({
     required String mobile,
@@ -137,10 +97,6 @@ class BusinessAuthService {
     final decoded = _decodeResponse(response.body);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final message = decoded['error'];
-      if (message is String &&
-          message.toLowerCase().contains('authenticator is already enrolled')) {
-        throw AuthenticatorAlreadyEnrolledException(message);
-      }
       throw BusinessAuthException(
         message is String && message.isNotEmpty
             ? message

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/auth/auth_session_store.dart';
@@ -116,7 +115,7 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
                   height: 52,
                   child: FilledButton(
                     onPressed: validPhone && !isLoading
-                        ? _startTotpSetup
+                        ? _startTotpSignIn
                         : null,
                     child: isLoading
                         ? const SizedBox(
@@ -124,15 +123,7 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Set up authenticator'),
-                  ),
-                ),
-                Center(
-                  child: TextButton(
-                    onPressed: validPhone && !isLoading
-                        ? _startTotpSignIn
-                        : null,
-                    child: const Text('Already set up? Sign in with a code'),
+                        : const Text('Verify authenticator code'),
                   ),
                 ),
                 Center(
@@ -144,7 +135,7 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
                 ),
                 const Center(
                   child: Text(
-                    'No SMS is sent. You will need an authenticator app.',
+                    'Enter the current code from your authenticator app.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: muted, fontSize: 11),
                   ),
@@ -156,37 +147,6 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
       ),
     ),
   );
-
-  Future<void> _startTotpSetup() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-    try {
-      final enrollment = await authService.setup(
-        mobile: '+91${phone.text.trim()}',
-        clientApp: 'liveledger',
-      );
-      if (!mounted) return;
-      final session = await showModalBottomSheet<BusinessAuthSession>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => _TotpSetupSheet(
-          authService: authService,
-          enrollment: enrollment,
-          persistSession: widget.persistSession,
-        ),
-      );
-      if (session != null && mounted) widget.onAuthenticated(session);
-    } on AuthenticatorAlreadyEnrolledException {
-      if (mounted) await _startTotpSignIn();
-    } on BusinessAuthException catch (error) {
-      if (mounted) setState(() => errorMessage = error.message);
-    } finally {
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
 
   Future<void> _startTotpSignIn() async {
     setState(() {
@@ -211,114 +171,16 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
   }
 }
 
-class _TotpSetupSheet extends StatefulWidget {
-  const _TotpSetupSheet({
-    required this.authService,
-    required this.enrollment,
-    required this.persistSession,
-    super.key,
-  });
-
-  final BusinessAuthService authService;
-  final TotpEnrollment enrollment;
-  final Future<void> Function(BusinessAuthSession) persistSession;
-
-  @override
-  State<_TotpSetupSheet> createState() => _TotpSetupSheetState();
-}
-
-class _TotpSetupSheetState extends State<_TotpSetupSheet> {
-  bool hasScannedQr = false;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      24,
-      20,
-      24,
-      24 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Set up your authenticator',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          hasScannedQr
-              ? 'Enter the current code for ${widget.enrollment.mobile}. Setup expires in ${widget.enrollment.expiresIn ~/ 60} minutes.'
-              : 'Scan this QR code with your authenticator app to add ${widget.enrollment.mobile}. Setup expires in ${widget.enrollment.expiresIn ~/ 60} minutes.',
-          style: const TextStyle(color: muted),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Keep your setup key private. No SMS is sent and this does not verify phone ownership.',
-          style: TextStyle(color: muted, fontSize: 12),
-        ),
-        const SizedBox(height: 18),
-        if (hasScannedQr) _buildVerificationStep() else _buildQrStep(),
-      ],
-    ),
-  );
-
-  Widget _buildQrStep() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Center(
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: QrImageView(
-            data: widget.enrollment.otpauthUri,
-            version: QrVersions.auto,
-            size: 220,
-            semanticsLabel: 'Authenticator setup QR code',
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      _CredentialCard(
-        label: 'Manual setup key',
-        value: widget.enrollment.secret,
-      ),
-      const SizedBox(height: 16),
-      SizedBox(
-        height: 50,
-        child: FilledButton(
-          onPressed: () => setState(() => hasScannedQr = true),
-          child: const Text("I've scanned the QR code"),
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildVerificationStep() => _TotpVerificationForm(
-    authService: widget.authService,
-    mobile: widget.enrollment.mobile,
-    persistSession: widget.persistSession,
-    onBack: () => setState(() => hasScannedQr = false),
-  );
-}
-
 class _TotpVerificationForm extends StatefulWidget {
   const _TotpVerificationForm({
     required this.authService,
     required this.mobile,
     required this.persistSession,
-    this.onBack,
-    super.key,
   });
 
   final BusinessAuthService authService;
   final String mobile;
   final Future<void> Function(BusinessAuthSession) persistSession;
-  final VoidCallback? onBack;
 
   @override
   State<_TotpVerificationForm> createState() => _TotpVerificationFormState();
@@ -391,14 +253,6 @@ class _TotpVerificationFormState extends State<_TotpVerificationForm> {
                 : const Text('Verify and continue'),
           ),
         ),
-        if (widget.onBack != null)
-          Center(
-            child: TextButton.icon(
-              onPressed: isVerifying ? null : widget.onBack,
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('Back to QR code'),
-            ),
-          ),
       ],
     ),
   );
@@ -424,45 +278,4 @@ class _TotpVerificationFormState extends State<_TotpVerificationForm> {
       if (mounted) setState(() => isVerifying = false);
     }
   }
-}
-
-class _CredentialCard extends StatelessWidget {
-  const _CredentialCard({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Copy $label',
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: value));
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text('$label copied')));
-                  }
-                },
-                icon: const Icon(Icons.copy_outlined, size: 18),
-              ),
-            ],
-          ),
-          SelectableText(value, style: const TextStyle(fontSize: 12)),
-        ],
-      ),
-    ),
-  );
 }

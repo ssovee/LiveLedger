@@ -15,6 +15,8 @@ class BusinessApiClient extends http.BaseClient {
   final http.Client _innerClient;
   Future<void>? _logoutInProgress;
 
+  Uri get baseUri => _baseUri;
+
   Uri resolve(String path) => _baseUri.resolve(path);
 
   @override

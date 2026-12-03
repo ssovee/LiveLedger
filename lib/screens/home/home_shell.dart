@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/demo_store_builder.dart';
 
 import '../../data/api/business_api_client.dart';
+import '../../data/api/tally_data_service.dart';
 import '../../data/demo_store.dart';
 import '../../widgets/app_bar.dart';
 import '../../widgets/bottom_navigation_bar.dart';
@@ -35,13 +36,21 @@ class _DemoShellState extends State<DemoShell> {
     builder: (context) => Scaffold(
       appBar: LedgerAppBar(
         store: widget.store,
-        onNotifications: () =>
-            openNotificationsScreen(context, widget.store),
+        onNotifications: () => openNotificationsScreen(context, widget.store),
       ),
       body: IndexedStack(
         index: selected,
         children: [
-          DashboardScreen(store: widget.store, onNavigate: goTo),
+          DashboardScreen(
+            store: widget.store,
+            onNavigate: goTo,
+            tallyDataService: widget.apiClient.sessionProvider() == null
+                ? null
+                : TallyDataService(
+                    client: widget.apiClient,
+                    baseUri: widget.apiClient.baseUri,
+                  ),
+          ),
           ReportsScreen(),
           PartiesScreen(store: widget.store),
           VouchersScreen(store: widget.store),
@@ -61,5 +70,4 @@ class _DemoShellState extends State<DemoShell> {
       ),
     ),
   );
-
 }

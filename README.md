@@ -2,10 +2,9 @@
 
 ## Authenticator sign-in
 
-Sign-in creates a TOTP enrollment with `POST /api/business/auth/totp/setup`,
-then verifies the authenticator's six-digit code with
-`POST /api/business/auth/verify`. The enrollment secret and URI are credentials;
-keep them private. This flow does not verify ownership of the mobile number.
+Sign-in verifies the authenticator's six-digit code with
+`POST /api/business/auth/verify`. The mobile number must already be enrolled in
+an authenticator app; enrollment is not part of this app.
 
 The API base URL defaults to `http://127.0.0.1:8080` on desktop/web and
 `http://10.0.2.2:8080` on the Android emulator (`10.0.2.2` routes to the host
@@ -22,13 +21,16 @@ debug manifest.
 
 After successful verification, the bearer session is stored in platform secure
 storage and restored automatically until its server-provided expiry.
-Returning users can sign in with a current authenticator code without creating
-a new setup; after expiry, enter the mobile number and use that sign-in option.
-If setup reports that the authenticator is already enrolled, the app opens the
-code-entry screen automatically.
+To sign in, enter the enrolled mobile number and a current authenticator code.
 
 Protected API requests use the shared authenticated client. It adds the saved
 Bearer token and, on HTTP 401, clears the secure session and returns the app to
 sign-in.
+
+When signed in, the dashboard reads `mst_ledger` records from
+`GET /api/business/data/mst_ledger`, scoped to the selected company's Tally GUID
+(`tallyGuid`), and supports refresh and pagination. The latest response is
+available as selectable JSON in a scrollable dashboard panel for testing. The
+offline demo does not make this request.
 
 The offline demo remains available without contacting the authentication API.
