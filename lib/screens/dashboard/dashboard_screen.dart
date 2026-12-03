@@ -266,7 +266,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _buildReportsSection(surface),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+          padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
           decoration: BoxDecoration(
             color: surface,
             borderRadius: BorderRadius.circular(14),
@@ -393,29 +393,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
           SizedBox(
             height: 82,
             key: const Key('dashboard-report-shortcuts'),
-            child: ListView.separated(
+            child: SingleChildScrollView(
               key: const Key('dashboard-report-shortcuts-scroll'),
               scrollDirection: Axis.horizontal,
-              itemCount: firstRowShortcuts.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final firstRowShortcut = firstRowShortcuts[index];
-                final secondRowShortcut = secondRowShortcuts[index];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ReportShortcut(
-                      label: firstRowShortcut.$1,
-                      onTap: () => widget.onNavigate(firstRowShortcut.$2),
-                    ),
-                    const SizedBox(height: 8),
-                    _ReportShortcut(
-                      label: secondRowShortcut.$1,
-                      onTap: () => widget.onNavigate(secondRowShortcut.$2),
-                    ),
-                  ],
-                );
-              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (
+                        var index = 0;
+                        index < firstRowShortcuts.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(width: 6),
+                        _ReportShortcut(
+                          label: firstRowShortcuts[index].$1,
+                          onTap: () =>
+                              widget.onNavigate(firstRowShortcuts[index].$2),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (
+                        var index = 0;
+                        index < secondRowShortcuts.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(width: 6),
+                        _ReportShortcut(
+                          label: secondRowShortcuts[index].$1,
+                          onTap: () =>
+                              widget.onNavigate(secondRowShortcuts[index].$2),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -824,7 +844,7 @@ class _ReportShortcut extends StatelessWidget {
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         foregroundColor: colors.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         side: BorderSide(color: colors.outlineVariant),
