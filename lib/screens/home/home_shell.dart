@@ -117,8 +117,7 @@ class _DemoShellState extends State<DemoShell> {
               backgroundColor: LedgerColors.ink,
               foregroundColor: LedgerColors.surface,
               label: const Text(
-                'Create\nEntries',
-                textAlign: TextAlign.center,
+                'Create Entries',
                 style: TextStyle(fontSize: 12, height: 1.1),
               ),
             )

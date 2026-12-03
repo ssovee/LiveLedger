@@ -40,6 +40,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isLoadingMoreTally = false;
   bool _hideSyncBanner = false;
   bool _showAllSummary = false;
+  late int _selectedFinancialYearStart = _currentFinancialYearStart;
+
+  int get _currentFinancialYearStart {
+    final now = DateTime.now();
+    return now.month >= 4 ? now.year : now.year - 1;
+  }
+
+  String _financialYearLabel(int startYear) {
+    final start = (startYear % 100).toString().padLeft(2, '0');
+    final end = ((startYear + 1) % 100).toString().padLeft(2, '0');
+    return "Apr'$start - Mar'$end";
+  }
 
   @override
   void initState() {
@@ -175,19 +187,70 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: TextStyle(color: muted, fontSize: 14),
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => showDemoMessage(
-                      context,
-                      'Date range filters are not connected in this demo.',
+                  PopupMenuButton<int>(
+                    tooltip: 'Select financial year',
+                    position: PopupMenuPosition.under,
+                    offset: const Offset(0, 4),
+                    constraints: const BoxConstraints(minWidth: 132),
+                    elevation: 4,
+                    color: LedgerColors.surface,
+                    surfaceTintColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      visualDensity: VisualDensity.compact,
-                      foregroundColor: muted,
-                      side: const BorderSide(color: LedgerColors.borderStrong),
+                    onSelected: (year) =>
+                        setState(() => _selectedFinancialYearStart = year),
+                    itemBuilder: (context) => [
+                      for (final year in [
+                        _currentFinancialYearStart,
+                        _currentFinancialYearStart - 1,
+                      ])
+                        PopupMenuItem(
+                          value: year,
+                          height: 34,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _financialYearLabel(year),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
+                              ),
+                              if (year == _selectedFinancialYearStart)
+                                const Icon(
+                                  Icons.check,
+                                  color: brandGreen,
+                                  size: 15,
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: LedgerColors.borderStrong),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _financialYearLabel(_selectedFinancialYearStart),
+                            style: const TextStyle(color: muted, fontSize: 10),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.keyboard_arrow_down,
+                            color: muted,
+                            size: 15,
+                          ),
+                        ],
+                      ),
                     ),
-                    icon: const Icon(Icons.calendar_month_outlined, size: 15),
-                    label: const Text('This financial year'),
                   ),
                 ],
               ),
