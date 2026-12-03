@@ -125,7 +125,7 @@ class UsersAccessScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 9),
             child: ExpansionTile(
               leading: CircleAvatar(
-                backgroundColor: const Color(0xFFEAF6E5),
+                backgroundColor: LedgerColors.positiveSurface,
                 child: Text(
                   user.name.characters.first,
                   style: const TextStyle(
@@ -298,7 +298,7 @@ class CheckerMakerScreen extends StatelessWidget {
                                 store.setApproval(record, 'Rejected'),
                             child: const Text(
                               'Reject',
-                              style: TextStyle(color: Colors.red),
+                              style: TextStyle(color: LedgerColors.error),
                             ),
                           ),
                           FilledButton.tonal(

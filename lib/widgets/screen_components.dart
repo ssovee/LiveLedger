@@ -53,7 +53,7 @@ class QuickAction extends StatelessWidget {
       width: (MediaQuery.sizeOf(context).width - 57) / 2,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LedgerColors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -81,7 +81,7 @@ class AppIconBadge extends StatelessWidget {
     super.key,
     required this.icon,
     required this.iconColor,
-    this.backgroundColor = const Color(0xFFEAF6E5),
+    this.backgroundColor = LedgerColors.positiveSurface,
     this.radius = 20,
     this.iconSize = 24,
   });
@@ -114,7 +114,7 @@ class DemoNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFEFF7EA),
+      color: LedgerColors.positiveSurfacePale,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -127,7 +127,7 @@ class DemoNotice extends StatelessWidget {
             message,
             style: TextStyle(
               fontSize: 11,
-              color: Color(0xFF53614B),
+              color: LedgerColors.mutedGreen,
               height: 1.4,
             ),
           ),

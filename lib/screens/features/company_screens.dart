@@ -124,7 +124,7 @@ class _SalesTrackingScreenState extends State<SalesTrackingScreen> {
       Container(
         height: 190,
         decoration: BoxDecoration(
-          color: const Color(0xFFE7F0E2),
+          color: LedgerColors.positiveSurfaceAlt,
           borderRadius: BorderRadius.circular(18),
         ),
         child: const Stack(
@@ -140,13 +140,13 @@ class _SalesTrackingScreenState extends State<SalesTrackingScreen> {
               child: Icon(
                 Icons.location_on,
                 size: 30,
-                color: Color(0xFFE18A38),
+                color: LedgerColors.warning,
               ),
             ),
             Positioned(
               left: 86,
               top: 70,
-              child: Icon(Icons.route, size: 54, color: Color(0xFF8AA17E)),
+              child: Icon(Icons.route, size: 54, color: LedgerColors.mutedGreenAlt),
             ),
             Positioned(
               left: 18,

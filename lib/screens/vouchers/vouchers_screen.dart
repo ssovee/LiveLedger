@@ -348,10 +348,10 @@ class VoucherDetailScreen extends StatelessWidget {
         if (voucher.status != 'Cancelled')
           TextButton.icon(
             onPressed: () => _cancel(context),
-            icon: const Icon(Icons.cancel_outlined, color: Colors.red),
+            icon: const Icon(Icons.cancel_outlined, color: LedgerColors.error),
             label: const Text(
               'Cancel voucher',
-              style: TextStyle(color: Colors.red),
+              style: TextStyle(color: LedgerColors.error),
             ),
           ),
         const DemoNotice(),
@@ -479,10 +479,10 @@ class _VoucherStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = status == 'Cancelled'
-        ? Colors.red
+        ? LedgerColors.error
         : status == 'Approved'
         ? brandGreen
-        : const Color(0xFFE29931);
+        : LedgerColors.warningGold;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(

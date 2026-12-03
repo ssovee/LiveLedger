@@ -364,7 +364,7 @@ class _EWayBillScreenState extends State<EWayBillScreen> {
                 Container(
                   height: 105,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF1E7),
+                    color: LedgerColors.positiveSurfaceLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Center(

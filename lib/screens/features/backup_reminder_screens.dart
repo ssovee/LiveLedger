@@ -33,7 +33,7 @@ class _BackupScreenState extends State<BackupScreen> {
         ),
         const SizedBox(height: 10),
         SwitchListTile(
-          tileColor: Colors.white,
+          tileColor: LedgerColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -104,7 +104,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       title: 'Payment reminders',
       children: [
         SwitchListTile(
-          tileColor: Colors.white,
+          tileColor: LedgerColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),

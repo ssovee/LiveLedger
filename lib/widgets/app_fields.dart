@@ -81,17 +81,23 @@ class AppSearchField extends StatelessWidget {
     this.controller,
     required this.hintText,
     this.onChanged,
+    this.autofocus = false,
+    this.textInputAction,
   });
 
   final TextEditingController? controller;
   final String hintText;
   final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final TextInputAction? textInputAction;
 
   @override
   Widget build(BuildContext context) => AppTextField(
     controller: controller,
     onChanged: onChanged,
+    autofocus: autofocus,
     keyboardType: TextInputType.text,
+    textInputAction: textInputAction,
     decoration: InputDecoration(
       prefixIcon: const Icon(Icons.search),
       hintText: hintText,

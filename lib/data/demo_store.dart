@@ -230,6 +230,13 @@ class DemoStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool removeCompany(String value) {
+    if (companies.length <= 1 || !companies.remove(value)) return false;
+    if (company == value) company = companies.first;
+    notifyListeners();
+    return true;
+  }
+
   void addUser(AccessUser user) {
     users.add(user);
     notifyListeners();

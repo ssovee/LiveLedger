@@ -27,6 +27,11 @@ Protected API requests use the shared authenticated client. It adds the saved
 Bearer token and, on HTTP 401, clears the secure session and returns the app to
 sign-in.
 
+The signed-in shell follows the LiveKeeping layout with Home, Vouchers,
+Collect, Ledgers, Items, and Reports tabs. Additional tools and notifications
+are available from the menu. Sidebar navigation remains fixed while its
+sections scroll, and company selection has a searchable list.
+
 When signed in, the dashboard reads `mst_ledger` records from
 `GET /api/business/data/mst_ledger`, scoped to the selected company's Tally GUID
 (`tallyGuid`), and supports refresh and pagination. The latest response is

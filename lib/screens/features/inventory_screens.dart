@@ -12,8 +12,14 @@ import '../../widgets/screen_components.dart';
 import 'feature_components.dart';
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({required this.store, super.key});
+  const InventoryScreen({
+    required this.store,
+    this.pageTitle = 'Inventory',
+    super.key,
+  });
+
   final DemoStore store;
+  final String pageTitle;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -46,7 +52,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         (sum, item) => sum + item.quantity * item.rate,
       );
       return FeaturePage(
-        title: 'Inventory',
+        title: widget.pageTitle,
         children: [
           SummaryCard(
             title: 'Stock value',
@@ -146,7 +152,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         color: item.quantity < 25
-                            ? Colors.deepOrange
+                            ? LedgerColors.deepOrange
                             : brandGreen,
                       ),
                     ),

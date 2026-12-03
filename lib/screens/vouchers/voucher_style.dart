@@ -12,8 +12,8 @@ IconData voucherIcon(String type) => switch (type) {
 
 Color voucherTint(String type) => switch (type) {
   'Sales' => brandGreen,
-  'Receipt' => const Color(0xFF4387CF),
-  'Payment' => const Color(0xFFE29B2D),
-  'Purchase' => const Color(0xFF855BD1),
-  _ => const Color(0xFF2E9E9A),
+  'Receipt' => LedgerColors.voucherBlue,
+  'Payment' => LedgerColors.reportOrange,
+  'Purchase' => LedgerColors.reportPurpleAlt,
+  _ => LedgerColors.reportTeal,
 };

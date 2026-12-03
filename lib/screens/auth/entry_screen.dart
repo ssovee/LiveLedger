@@ -106,7 +106,7 @@ class _DemoEntryScreenState extends State<DemoEntryScreen> {
                   const SizedBox(height: 8),
                   Text(
                     errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                    style: const TextStyle(color: LedgerColors.error),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -234,7 +234,7 @@ class _TotpVerificationFormState extends State<_TotpVerificationForm> {
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: 8),
-          Text(errorMessage!, style: const TextStyle(color: Colors.red)),
+          Text(errorMessage!, style: const TextStyle(color: LedgerColors.error)),
         ],
         const SizedBox(height: 12),
         SizedBox(

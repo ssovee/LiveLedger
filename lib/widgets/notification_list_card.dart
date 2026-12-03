@@ -21,8 +21,8 @@ class NotificationListCard extends StatelessWidget {
     child: ListTile(
       leading: AppIconBadge(
         backgroundColor: notification.read
-            ? const Color(0xFFF0F2F0)
-            : const Color(0xFFEAF6E5),
+            ? LedgerColors.surfaceNeutralSelected
+            : LedgerColors.positiveSurface,
         icon: _iconFor(notification.title),
         iconColor: notification.read ? muted : brandGreen,
         iconSize: 19,

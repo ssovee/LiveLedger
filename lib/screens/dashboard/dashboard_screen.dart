@@ -10,7 +10,6 @@ import '../../data/api/tally_data_service.dart';
 import '../../data/demo_store.dart';
 import '../../widgets/screen_components.dart';
 import '../vouchers/voucher_form.dart';
-import '../vouchers/vouchers_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -39,6 +38,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String? _tallyResponseJson;
   bool _isLoadingTally = false;
   bool _isLoadingMoreTally = false;
+  bool _hideSyncBanner = false;
+  bool _showAllSummary = false;
 
   @override
   void initState() {
@@ -96,219 +97,381 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(18, 4, 18, 26),
-    children: [
-      Row(
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Good morning, Aarav',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'Here’s your business at a glance',
-                  style: TextStyle(color: muted, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-          IconButton.filledTonal(
-            tooltip: 'Choose date range',
-            onPressed: () =>
-                showDemoMessage(context, 'Showing this month · June 2026'),
-            icon: const Icon(Icons.calendar_month_outlined),
-          ),
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    final sales = _voucherTotal('Sales');
+    final purchases = _voucherTotal('Purchase');
+    final receipts = _voucherTotal('Receipt');
+    final payments = _voucherTotal('Payment');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+      children: [
+        if (!_hideSyncBanner) ...[
+          _buildSyncBanner(),
+          const SizedBox(height: 10),
         ],
-      ),
-      const SizedBox(height: 17),
-      Row(
-        children: [
-          Expanded(
-            child: MetricCard(
-              title: 'Sales',
-              value: '₹ 8,42,600',
-              delta: '+12.8%',
-              icon: Icons.trending_up,
-              tint: const Color(0xFFEAF6E5),
-            ),
+        SizedBox(
+          height: 82,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              _HomeShortcut(
+                icon: Icons.receipt_long_outlined,
+                label: 'Unsent\nVoucher',
+                onTap: () => widget.onNavigate(1),
+              ),
+              _HomeShortcut(
+                icon: Icons.mark_email_unread_outlined,
+                label: 'Unread\nVoucher',
+                onTap: () => widget.onNavigate(1),
+              ),
+              _HomeShortcut(
+                icon: Icons.payments_outlined,
+                label: 'Unpaid\nVoucher',
+                onTap: () => widget.onNavigate(1),
+              ),
+              _HomeShortcut(
+                icon: Icons.menu_book_outlined,
+                label: 'Ledger\nReport',
+                onTap: () => widget.onNavigate(3),
+              ),
+              _HomeShortcut(
+                icon: Icons.bar_chart_outlined,
+                label: 'Profit & Loss',
+                onTap: () => widget.onNavigate(5),
+              ),
+              _HomeShortcut(
+                icon: Icons.person_off_outlined,
+                label: 'Inactive\nCustomers',
+                onTap: () => widget.onNavigate(5),
+              ),
+              _HomeShortcut(
+                icon: Icons.inventory_2_outlined,
+                label: 'Inactive\nItems',
+                onTap: () => widget.onNavigate(5),
+              ),
+              _HomeShortcut(
+                icon: Icons.timeline_outlined,
+                label: 'Tracking\nReport',
+                onTap: () => widget.onNavigate(5),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: MetricCard(
-              title: 'Purchases',
-              value: '₹ 5,18,240',
-              delta: '+4.2%',
-              icon: Icons.shopping_bag_outlined,
-              tint: const Color(0xFFFFF3E4),
-            ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(14),
           ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: MetricCard(
-              title: 'Receivables',
-              value: formatRupees(widget.store.receivableTotal),
-              delta: 'To collect',
-              icon: Icons.call_received,
-              tint: const Color(0xFFEAF2FF),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: MetricCard(
-              title: 'Payables',
-              value: formatRupees(widget.store.payableTotal),
-              delta: 'To pay',
-              icon: Icons.call_made,
-              tint: const Color(0xFFF3ECFF),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 18),
-      SectionTitle(
-        title: 'Sales overview',
-        action: 'This month',
-        onAction: () => showDemoMessage(context, 'Date filters are demo-only.'),
-      ),
-      const SizedBox(height: 10),
-      AppCard(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Text(
-                    '₹ 8,42,600',
-                    style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
+                  const Expanded(
+                    child: Text(
+                      'Summary',
+                      style: TextStyle(color: muted, fontSize: 14),
+                    ),
                   ),
-                  Spacer(),
-                  Icon(Icons.circle, size: 8, color: brandGreen),
-                  SizedBox(width: 5),
-                  Text('Sales', style: TextStyle(color: muted, fontSize: 12)),
+                  OutlinedButton.icon(
+                    onPressed: () => showDemoMessage(
+                      context,
+                      'Date range filters are not connected in this demo.',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      visualDensity: VisualDensity.compact,
+                      foregroundColor: muted,
+                      side: const BorderSide(color: LedgerColors.borderStrong),
+                    ),
+                    icon: const Icon(Icons.calendar_month_outlined, size: 15),
+                    label: const Text('This financial year'),
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 132,
-                child: CustomPaint(
-                  painter: TrendPainter(),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const SizedBox(height: 4),
+              Column(
                 children: [
-                  Text('01 Jun', style: TextStyle(color: muted, fontSize: 10)),
-                  Text('08 Jun', style: TextStyle(color: muted, fontSize: 10)),
-                  Text('15 Jun', style: TextStyle(color: muted, fontSize: 10)),
-                  Text('22 Jun', style: TextStyle(color: muted, fontSize: 10)),
-                  Text('30 Jun', style: TextStyle(color: muted, fontSize: 10)),
+                  _SummaryRow(label: 'Sales', value: formatRupees(sales)),
+                  _SummaryRow(
+                    label: 'Receivables',
+                    value: formatRupees(widget.store.receivableTotal),
+                    action: 'Collect',
+                    onAction: () => widget.onNavigate(2),
+                  ),
+                  _SummaryRow(
+                    label: 'Purchase',
+                    value: formatRupees(purchases),
+                  ),
+                  _SummaryRow(
+                    label: 'Payable',
+                    value: formatRupees(widget.store.payableTotal),
+                  ),
+                  _SummaryRow(label: 'Receipt', value: formatRupees(receipts)),
+                  if (_showAllSummary) ...[
+                    _SummaryRow(
+                      label: 'Payment',
+                      value: formatRupees(payments),
+                    ),
+                    _SummaryRow(label: 'Bank', value: formatRupees(0)),
+                    _SummaryRow(label: 'Cash', value: formatRupees(0)),
+                    _SummaryRow(
+                      label: 'Credit Note',
+                      value: formatRupees(_voucherTotal('Credit Note')),
+                    ),
+                    _SummaryRow(
+                      label: 'Debit Note',
+                      value: formatRupees(_voucherTotal('Debit Note')),
+                    ),
+                    _SummaryRow(
+                      label: 'Delivery Note',
+                      value: formatRupees(_voucherTotal('Delivery Note')),
+                    ),
+                    _SummaryRow(
+                      label: 'Receipt Note',
+                      value: formatRupees(_voucherTotal('Receipt Note')),
+                    ),
+                    _SummaryRow(
+                      label: 'Sales Order',
+                      value: formatRupees(_voucherTotal('Sales Order')),
+                    ),
+                    _SummaryRow(
+                      label: 'Purchase Order',
+                      value: formatRupees(_voucherTotal('Purchase Order')),
+                    ),
+                  ],
+                  TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _showAllSummary = !_showAllSummary),
+                    style: TextButton.styleFrom(
+                      foregroundColor: brandGreen,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: Icon(
+                      _showAllSummary
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      size: 18,
+                    ),
+                    label: Text(_showAllSummary ? 'View Less' : 'View More'),
+                  ),
                 ],
               ),
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        _buildReportsSection(surface),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            children: [
+              _HomeSectionTitle(
+                title: 'Explore',
+                action: 'View All',
+                onAction: () => Scaffold.of(context).openDrawer(),
+              ),
+              const SizedBox(height: 5),
+              GridView.count(
+                crossAxisCount: 4,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 6,
+                mainAxisSpacing: 8,
+                childAspectRatio: 1.15,
+                children: [
+                  _ExploreAction(
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Sales Bill',
+                    onTap: () =>
+                        showVoucherForm(context, widget.store, type: 'Sales'),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.south_rounded,
+                    label: 'Receipt',
+                    onTap: () =>
+                        showVoucherForm(context, widget.store, type: 'Receipt'),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.request_quote_outlined,
+                    label: 'Quotation',
+                    onTap: () => showVoucherForm(
+                      context,
+                      widget.store,
+                      type: 'Quotation',
+                    ),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.north_rounded,
+                    label: 'Payment',
+                    onTap: () =>
+                        showVoucherForm(context, widget.store, type: 'Payment'),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.speed_outlined,
+                    label: 'Credit Score',
+                    onTap: () => showDemoMessage(
+                      context,
+                      'Credit score is not available in this demo.',
+                    ),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.shopping_bag_outlined,
+                    label: 'Buy Now',
+                    onTap: () => showDemoMessage(
+                      context,
+                      'Purchases can be created from the Vouchers tab.',
+                    ),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.menu_book_outlined,
+                    label: 'Journal',
+                    onTap: () =>
+                        showVoucherForm(context, widget.store, type: 'Journal'),
+                  ),
+                  _ExploreAction(
+                    icon: Icons.local_shipping_outlined,
+                    label: 'Sales Order',
+                    onTap: () => showVoucherForm(
+                      context,
+                      widget.store,
+                      type: 'Sales Order',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (widget.tallyDataService != null) ...[
+          const SizedBox(height: 8),
+          _buildTallyDataSection(),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildReportsSection(Color surface) {
+    const firstRowShortcuts = <(String, int)>[
+      ('My Vouchers', 1),
+      ('Ledger Report', 3),
+      ('Balance Sheet', 5),
+      ('Day Book', 5),
+      ('Expenses', 5),
+      ('Profit & Loss', 5),
+    ];
+    const secondRowShortcuts = <(String, int)>[
+      ('Top Customer', 5),
+      ('Trial Balance', 5),
+      ('Inactive Customers', 5),
+      ('Inactive Items', 5),
+      ('Tracking Report', 5),
+      ('Data Entry', 1),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
       ),
-      const SizedBox(height: 20),
-      const SectionTitle(title: 'Quick actions'),
-      const SizedBox(height: 10),
-      Wrap(
-        spacing: 10,
-        runSpacing: 10,
+      child: Column(
         children: [
-          QuickAction(
-            icon: Icons.add_shopping_cart,
-            label: 'Sales',
-            color: brandGreen,
-            onTap: () => showVoucherForm(context, widget.store, type: 'Sales'),
+          _HomeSectionTitle(
+            title: 'Reports',
+            action: 'View All',
+            onAction: () => widget.onNavigate(5),
           ),
-          QuickAction(
-            icon: Icons.payments_outlined,
-            label: 'Receipt',
-            color: const Color(0xFF3687D9),
-            onTap: () =>
-                showVoucherForm(context, widget.store, type: 'Receipt'),
-          ),
-          QuickAction(
-            icon: Icons.price_check_outlined,
-            label: 'Payment',
-            color: const Color(0xFFE29B2D),
-            onTap: () =>
-                showVoucherForm(context, widget.store, type: 'Payment'),
-          ),
-          QuickAction(
-            icon: Icons.bar_chart_rounded,
-            label: 'Reports',
-            color: const Color(0xFF855BD1),
-            onTap: () => widget.onNavigate(1),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 82,
+            key: const Key('dashboard-report-shortcuts'),
+            child: ListView.separated(
+              key: const Key('dashboard-report-shortcuts-scroll'),
+              scrollDirection: Axis.horizontal,
+              itemCount: firstRowShortcuts.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final firstRowShortcut = firstRowShortcuts[index];
+                final secondRowShortcut = secondRowShortcuts[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ReportShortcut(
+                      label: firstRowShortcut.$1,
+                      onTap: () => widget.onNavigate(firstRowShortcut.$2),
+                    ),
+                    const SizedBox(height: 8),
+                    _ReportShortcut(
+                      label: secondRowShortcut.$1,
+                      onTap: () => widget.onNavigate(secondRowShortcut.$2),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
-      const SizedBox(height: 20),
-      SectionTitle(
-        title: 'Outstanding',
-        action: 'View all',
-        onAction: () => widget.onNavigate(2),
-      ),
-      const SizedBox(height: 9),
-      AppCard(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: BalanceCell(
-                  title: 'To receive',
-                  value: formatRupees(widget.store.receivableTotal),
-                  icon: Icons.south_west_rounded,
-                  tint: brandGreen,
-                ),
-              ),
-              Container(width: 1, height: 50, color: const Color(0xFFE9ECE9)),
-              Expanded(
-                child: BalanceCell(
-                  title: 'To pay',
-                  value: formatRupees(widget.store.payableTotal),
-                  icon: Icons.north_east_rounded,
-                  tint: const Color(0xFFE28B32),
-                ),
-              ),
-            ],
+    );
+  }
+
+  Widget _buildSyncBanner() => Container(
+    padding: const EdgeInsets.fromLTRB(11, 9, 6, 9),
+    decoration: BoxDecoration(
+      color: LedgerColors.warningSurface,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.warning_amber_rounded,
+          color: LedgerColors.errorStrong,
+          size: 19,
+        ),
+        const SizedBox(width: 7),
+        const Expanded(
+          child: Text(
+            'Sync pending since 154 days',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ),
-      ),
-      const SizedBox(height: 20),
-      if (widget.tallyDataService != null) ...[
-        _buildTallyDataSection(),
-        const SizedBox(height: 12),
-      ] else ...[
-        SectionTitle(
-          title: 'Recent vouchers',
-          action: 'See all',
-          onAction: () => widget.onNavigate(3),
+        TextButton(
+          onPressed: () => showDemoMessage(
+            context,
+            'Sync help is not available in this demo.',
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: LedgerColors.surface,
+            backgroundColor: LedgerColors.errorAction,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            minimumSize: const Size(0, 32),
+            visualDensity: VisualDensity.compact,
+          ),
+          child: const Text('GET HELP', style: TextStyle(fontSize: 10)),
         ),
-        const SizedBox(height: 8),
-        VoucherList(store: widget.store, limit: 3),
-        const SizedBox(height: 12),
+        IconButton(
+          tooltip: 'Dismiss',
+          onPressed: () => setState(() => _hideSyncBanner = true),
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.close, size: 16, color: muted),
+        ),
       ],
-      DemoNotice(
-        message: widget.tallyDataService == null
-            ? 'Offline demo data. This app is not connected to Livekeeping services or Tally.'
-            : 'Dashboard summaries are demo data. Tally ledger data is live.',
-      ),
-    ],
+    ),
   );
+
+  double _voucherTotal(String type) => widget.store.vouchers
+      .where((voucher) => voucher.type == type)
+      .fold(0, (total, voucher) => total + voucher.amount);
 
   Widget _buildTallyDataSection() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +563,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F6F4),
+                    color: LedgerColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: SingleChildScrollView(
@@ -496,6 +659,219 @@ class _TallyDataMessage extends StatelessWidget {
   );
 }
 
+class _HomeShortcut extends StatelessWidget {
+  const _HomeShortcut({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 82,
+    margin: const EdgeInsets.only(right: 7),
+    child: Material(
+      color: LedgerColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19, color: brandGreen),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, height: 1.15),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.action,
+    this.onAction,
+  });
+
+  final String label;
+  final String value;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 40),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: LedgerColors.divider)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        if (action != null) ...[
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: brandGreen,
+              backgroundColor: LedgerColors.positiveSurface,
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(action!, style: const TextStyle(fontSize: 10)),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Text(
+          value,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
+}
+
+class _HomeSectionTitle extends StatelessWidget {
+  const _HomeSectionTitle({
+    required this.title,
+    required this.action,
+    required this.onAction,
+  });
+
+  final String title;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: InkWell(
+            onTap: onAction,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+              child: Row(
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Tooltip(
+                    message: 'Open $title',
+                    child: Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(
+            foregroundColor: LedgerColors.blueAccent,
+            visualDensity: VisualDensity.compact,
+          ),
+          child: Text(action, style: const TextStyle(fontSize: 12)),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportShortcut extends StatelessWidget {
+  const _ReportShortcut({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: colors.onSurfaceVariant,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: BorderSide(color: colors.outlineVariant),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
+}
+
+class _ExploreAction extends StatelessWidget {
+  const _ExploreAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 21, color: LedgerColors.iconMuted),
+        const SizedBox(height: 5),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 10),
+        ),
+      ],
+    ),
+  );
+}
+
 class MetricCard extends StatelessWidget {
   const MetricCard({
     required this.title,
@@ -558,7 +934,7 @@ class TrendPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = const Color(0xFFEFF2EF)
+      ..color = LedgerColors.neutralSurfaceAlt
       ..strokeWidth = 1;
     for (var row = 0; row < 4; row++) {
       final y = size.height * row / 3;

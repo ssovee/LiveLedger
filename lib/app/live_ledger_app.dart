@@ -107,45 +107,17 @@ class _LiveLedgerAppState extends State<LiveLedgerApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Live Ledger',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: canvas,
-      colorScheme: ColorScheme.fromSeed(seedColor: brandGreen)
-          .copyWith(primary: brandGreen, surface: Colors.white),
-      fontFamily: 'Poppins',
-      appBarTheme: const AppBarTheme(
-        backgroundColor: canvas,
-        foregroundColor: ink,
-        centerTitle: false,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFFF4F6F4),
-        hintStyle: const TextStyle(color: muted, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-    ),
+    theme: buildLedgerTheme(),
     home: isRestoringSession
         ? const Scaffold(body: Center(child: CircularProgressIndicator()))
         : sessionRestoreError != null
         ? _buildSessionRestoreError()
         : session != null || enteredOfflineDemo
-        ? DemoShell(store: store, apiClient: apiClient)
+        ? DemoShell(
+            store: store,
+            apiClient: apiClient,
+            onLogout: _handleUnauthorized,
+          )
         : DemoEntryScreen(
             onAuthenticated: (value) => setState(() => session = value),
             onExploreDemo: () => setState(() => enteredOfflineDemo = true),

@@ -70,7 +70,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                 child: _OutstandingTotal(
                   title: 'Payable',
                   amount: widget.store.payableTotal,
-                  color: const Color(0xFFE28B32),
+                  color: LedgerColors.warningAlt,
                 ),
               ),
             ],
@@ -273,7 +273,7 @@ class PartyTile extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: const Color(0xFFEAF6E5),
+            backgroundColor: LedgerColors.positiveSurface,
             child: Text(
               party.name.characters.first.toUpperCase(),
               style: const TextStyle(

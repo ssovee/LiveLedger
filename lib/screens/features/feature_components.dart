@@ -185,8 +185,8 @@ class StatusChip extends StatelessWidget {
     final color = status == 'Approved'
         ? brandGreen
         : status == 'Rejected'
-        ? Colors.red
-        : const Color(0xFFE29931);
+        ? LedgerColors.error
+        : LedgerColors.warningGold;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

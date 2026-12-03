@@ -2,61 +2,87 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 import '../data/demo_store.dart';
+import '../screens/companies/company_selection_screen.dart';
 
 class LedgerAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const LedgerAppBar({required this.store, required this.onNotifications, super.key});
+  const LedgerAppBar({
+    required this.store,
+    required this.onSearch,
+    required this.onCreateBill,
+    super.key,
+  });
 
   final DemoStore store;
-  final VoidCallback onNotifications;
+  final VoidCallback onSearch;
+  final VoidCallback onCreateBill;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 4);
 
   @override
   Widget build(BuildContext context) => AppBar(
-    title: Image.asset('assets/images/liveledger-logo.png', height: 38),
-    actions: [
-      TextButton.icon(
-        onPressed: () => _chooseCompany(context),
-        icon: const Icon(Icons.business_outlined, size: 18),
-        label: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 104),
-          child: Text(store.company, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: ink, fontWeight: FontWeight.w600)),
+    titleSpacing: 0,
+    title: TextButton(
+      onPressed: () => Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => CompanySelectionScreen(store: store),
         ),
       ),
-      IconButton(
-        tooltip: 'Notifications',
-        onPressed: onNotifications,
-        icon: Badge(
-          isLabelVisible: store.unreadNotifications > 0,
-          label: Text('${store.unreadNotifications}'),
-          child: const Icon(Icons.notifications_none_rounded),
-        ),
+      style: TextButton.styleFrom(
+        foregroundColor: ink,
+        padding: EdgeInsets.zero,
+        alignment: Alignment.centerLeft,
       ),
-      const SizedBox(width: 6),
-    ],
-  );
-
-  Future<void> _chooseCompany(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      builder: (sheetContext) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Choose company', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
-          const SizedBox(height: 10),
-          for (final company in store.companies)
-            ListTile(
-              leading: const Icon(Icons.storefront, color: brandGreen),
-              title: Text(company),
-              trailing: store.company == company ? const Icon(Icons.check, color: brandGreen) : null,
-              onTap: () { store.selectCompany(company); Navigator.pop(sheetContext); },
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  store.company.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.expand_more, size: 18),
+            ],
+          ),
+          Text(
+            'Synced ${store.lastSync}',
+            style: const TextStyle(color: muted, fontSize: 10),
+          ),
         ],
       ),
-    );
-  }
+    ),
+    actions: [
+      IconButton(
+        tooltip: 'Search',
+        onPressed: onSearch,
+        icon: const Icon(Icons.search_rounded),
+      ),
+      TextButton(
+        onPressed: onCreateBill,
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Create Bill', style: TextStyle(fontWeight: FontWeight.w600)),
+            Icon(Icons.chevron_right, size: 18),
+          ],
+        ),
+      ),
+      const SizedBox(width: 4),
+    ],
+  );
 }
