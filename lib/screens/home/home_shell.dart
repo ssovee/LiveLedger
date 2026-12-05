@@ -73,6 +73,7 @@ class _DemoShellState extends State<DemoShell> {
           isHomeSearchOpen ||
               isItemsSearchOpen ||
               selected == 2 ||
+              selected == 1 ||
               selected == 3 ||
               selected == 4 ||
               selected == 5
@@ -135,7 +136,7 @@ class _DemoShellState extends State<DemoShell> {
               ],
             ),
       floatingActionButton:
-          (selected == 0 || selected == 3 || selected == 4) &&
+          (selected == 0 || selected == 1 || selected == 3 || selected == 4) &&
               !isHomeSearchOpen &&
               !isItemsSearchOpen
           ? FloatingActionButton.extended(
