@@ -590,83 +590,108 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 style: TextStyle(color: muted),
                               ),
                             )
-                          : Container(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: LedgerColors.border,
+                          : Align(
+                              alignment: Alignment.topCenter,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: LedgerColors.border,
+                                  ),
+                                  borderRadius: BorderRadius.circular(7),
                                 ),
-                                borderRadius: BorderRadius.circular(7),
-                              ),
-                              child: ListView.separated(
-                                padding: EdgeInsets.zero,
-                                itemCount: filteredReports.length,
-                                separatorBuilder: (context, index) =>
-                                    const Divider(
-                                      height: 1,
-                                      thickness: 1,
-                                      color: LedgerColors.dividerSoft,
-                                    ),
-                                itemBuilder: (context, index) {
-                                  final report = filteredReports[index];
-                                  final isFavorite = favorites.contains(
-                                    report.name,
-                                  );
-                                  return InkWell(
-                                    onTap: () =>
-                                        _showReport(context, report.name),
-                                    child: SizedBox(
-                                      height: 50,
-                                      child: Row(
-                                        children: [
-                                          SizedBox(
-                                            width: 46,
-                                            child: IconButton(
-                                              tooltip: isFavorite
-                                                  ? 'Remove from favourites'
-                                                  : 'Add to favourites',
-                                              onPressed: () => setState(() {
-                                                if (isFavorite) {
-                                                  favorites.remove(report.name);
-                                                } else {
-                                                  favorites.add(report.name);
-                                                }
-                                              }),
-                                              icon: Icon(
-                                                isFavorite
-                                                    ? Icons.star_rounded
-                                                    : Icons.star_border_rounded,
-                                                size: 20,
-                                                color: isFavorite
-                                                    ? LedgerColors.warningStrong
-                                                    : muted,
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              report.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ),
-                                          const Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
-                                            child: Icon(
-                                              Icons.chevron_right,
-                                              size: 19,
-                                              color: muted,
-                                            ),
-                                          ),
-                                        ],
+                                child: ListView.separated(
+                                  shrinkWrap: true,
+                                  padding: EdgeInsets.zero,
+                                  itemCount: filteredReports.length,
+                                  separatorBuilder: (context, index) =>
+                                      const Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        color: LedgerColors.dividerSoft,
                                       ),
-                                    ),
-                                  );
-                                },
+                                  itemBuilder: (context, index) {
+                                    final report = filteredReports[index];
+                                    final isFavorite = favorites.contains(
+                                      report.name,
+                                    );
+                                    return SizedBox(
+                                      height: 50,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          border:
+                                              index ==
+                                                  filteredReports.length - 1
+                                              ? const Border(
+                                                  bottom: BorderSide(
+                                                    color: LedgerColors
+                                                        .dividerSoft,
+                                                  ),
+                                                )
+                                              : null,
+                                        ),
+                                        child: InkWell(
+                                          onTap: () =>
+                                              _showReport(context, report.name),
+                                          child: Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 46,
+                                                child: IconButton(
+                                                  tooltip: isFavorite
+                                                      ? 'Remove from favourites'
+                                                      : 'Add to favourites',
+                                                  onPressed: () => setState(() {
+                                                    if (isFavorite) {
+                                                      favorites.remove(
+                                                        report.name,
+                                                      );
+                                                    } else {
+                                                      favorites.add(
+                                                        report.name,
+                                                      );
+                                                    }
+                                                  }),
+                                                  icon: Icon(
+                                                    isFavorite
+                                                        ? Icons.star_rounded
+                                                        : Icons
+                                                              .star_border_rounded,
+                                                    size: 20,
+                                                    color: isFavorite
+                                                        ? LedgerColors
+                                                              .warningStrong
+                                                        : muted,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  report.name,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ),
+                                              const Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                ),
+                                                child: Icon(
+                                                  Icons.chevron_right,
+                                                  size: 19,
+                                                  color: muted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                     ),

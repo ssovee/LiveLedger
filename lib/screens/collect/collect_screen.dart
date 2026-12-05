@@ -111,6 +111,7 @@ class _CollectScreenState extends State<CollectScreen> {
       ),
       floatingActionButton: !_showBills
           ? FloatingActionButton.extended(
+              heroTag: 'collectBulkReminders',
               onPressed: _sendBulkReminders,
               backgroundColor: Colors.black,
               foregroundColor: LedgerColors.surface,

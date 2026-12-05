@@ -37,11 +37,15 @@ class DemoShell extends StatefulWidget {
 class _DemoShellState extends State<DemoShell> {
   int selected = 0;
   bool isHomeSearchOpen = false;
+  bool isItemsSearchOpen = false;
 
   void goTo(int index) => setState(() {
     selected = index;
     isHomeSearchOpen = false;
+    isItemsSearchOpen = false;
   });
+
+  void _openItemsSearch() => setState(() => isItemsSearchOpen = true);
 
   void _navigateFromDrawer(int index) {
     Navigator.of(context).pop();
@@ -66,7 +70,12 @@ class _DemoShellState extends State<DemoShell> {
     store: widget.store,
     builder: (context) => Scaffold(
       appBar:
-          isHomeSearchOpen || selected == 2 || selected == 3 || selected == 5
+          isHomeSearchOpen ||
+              isItemsSearchOpen ||
+              selected == 2 ||
+              selected == 3 ||
+              selected == 4 ||
+              selected == 5
           ? null
           : LedgerAppBar(
               store: widget.store,
@@ -91,6 +100,15 @@ class _DemoShellState extends State<DemoShell> {
               onBack: () => setState(() => isHomeSearchOpen = false),
               onNavigate: goTo,
             )
+          : isItemsSearchOpen
+          ? Container(
+              color: LedgerColors.surface,
+              child: HomeSearchScreen(
+                store: widget.store,
+                onBack: () => setState(() => isItemsSearchOpen = false),
+                onNavigate: goTo,
+              ),
+            )
           : IndexedStack(
               index: selected,
               children: [
@@ -107,13 +125,21 @@ class _DemoShellState extends State<DemoShell> {
                 VouchersScreen(store: widget.store),
                 CollectScreen(store: widget.store),
                 LedgersScreen(store: widget.store),
-                InventoryScreen(store: widget.store, pageTitle: 'Items'),
+                InventoryScreen(
+                  store: widget.store,
+                  pageTitle: 'Items',
+                  onNavigate: goTo,
+                  onOpenSummarySearch: _openItemsSearch,
+                ),
                 ReportsScreen(store: widget.store),
               ],
             ),
       floatingActionButton:
-          (selected == 0 || selected == 3) && !isHomeSearchOpen
+          (selected == 0 || selected == 3 || selected == 4) &&
+              !isHomeSearchOpen &&
+              !isItemsSearchOpen
           ? FloatingActionButton.extended(
+              heroTag: 'demoShellCreateEntries',
               onPressed: () => showVoucherForm(context, widget.store),
               icon: const Icon(Icons.add),
               backgroundColor: LedgerColors.ink,
