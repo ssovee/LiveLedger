@@ -11,7 +11,7 @@ import '../../widgets/bottom_navigation_bar.dart';
 import '../features/inventory_screens.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../more/more_screen.dart';
-import '../parties/parties_screen.dart';
+import '../collect/collect_screen.dart';
 import '../reports/reports_screen.dart';
 import 'home_search_screen.dart';
 import '../vouchers/voucher_form.dart';
@@ -65,7 +65,8 @@ class _DemoShellState extends State<DemoShell> {
   Widget build(BuildContext context) => DemoStoreBuilder(
     store: widget.store,
     builder: (context) => Scaffold(
-      appBar: isHomeSearchOpen || selected == 5
+      appBar:
+          isHomeSearchOpen || selected == 2 || selected == 3 || selected == 5
           ? null
           : LedgerAppBar(
               store: widget.store,
@@ -104,13 +105,14 @@ class _DemoShellState extends State<DemoShell> {
                         ),
                 ),
                 VouchersScreen(store: widget.store),
-                PartiesScreen(store: widget.store),
+                CollectScreen(store: widget.store),
                 LedgersScreen(store: widget.store),
                 InventoryScreen(store: widget.store, pageTitle: 'Items'),
                 ReportsScreen(store: widget.store),
               ],
             ),
-      floatingActionButton: selected == 0 && !isHomeSearchOpen
+      floatingActionButton:
+          (selected == 0 || selected == 3) && !isHomeSearchOpen
           ? FloatingActionButton.extended(
               onPressed: () => showVoucherForm(context, widget.store),
               icon: const Icon(Icons.add),

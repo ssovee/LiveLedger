@@ -116,11 +116,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final receipts = _voucherTotal('Receipt');
     final payments = _voucherTotal('Payment');
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
       children: [
         if (!_hideSyncBanner) ...[
           _buildSyncBanner(),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
         ],
         SizedBox(
           height: 82,
@@ -170,7 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
           decoration: BoxDecoration(
@@ -325,9 +325,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _buildReportsSection(surface),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
           decoration: BoxDecoration(
